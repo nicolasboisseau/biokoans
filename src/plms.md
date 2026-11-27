@@ -11,8 +11,8 @@
 |ESM-1v|2021|ROBERTA|proteins|roberta_large - trained on uniref90|
 |ESM2|2022|encoder-only transformer, BERT-style MLM + RoPE positional embeddings|proteins|6 scales 8M-15B on UniRef50 (650M = 33 layers x 1280 dim, 15B = 48 x 5120); 15B is the ESMFold backbone|
 |ESM-C|2024|encoder-only transformer, Pre-LN + RoPE + SwiGLU, no biases|proteins|300M/600M/6B, MIT weights; 6.2T tokens from UniRef+MGnify+JGI (70% identity clusters), context 512 then 2048; 300M ~ ESM2-650M perf; representation model, generation is ESM3|
-|AbLang-1|2022|BERT/RoBERTa-style encoder (hidden 768), MLM|antibodies|separate heavy and light models trained on unpaired OAS; restores missing residues (*) better than IMGT germlines and ESM-1b, 7x faster|
-|AbLang-2|2024|RoBERTa-style encoder (AbHead, hidden 768) + RoPE, no hard max length|antibodies|OAS 35.6M unpaired + 1.26M paired; unpaired and paired checkpoints (ablang2-paired); reduces germline bias for residue prediction and design|
+|AbLang-1|2022|RoBERTa-style encoder (AbHead, hidden 768), MLM|antibodies|heavy model on 14.1M OAS heavy seqs, light on 187K light seqs; MLM: 1-25% of residues selected, 80/10/10; restores missing residues (*) better than IMGT germlines and ESM-1b, 7x faster|
+|AbLang-2|2024|encoder-only transformer, 12 layers x 480 hidden (20 heads), SwiGLU + RoPE|antibodies|OAS 35.6M unpaired + 1.26M paired; unpaired and paired checkpoints (ablang2-paired); reduces germline bias for residue prediction and design|
 
 ## Protein language models based on sequence and structure
 a
@@ -41,4 +41,4 @@ a
 |ESM-C|33 tokens, same alphabet as ESM-2|EsmSequenceTokenizer: LAGVSERTIDPKQNFYMHWCXBUZO\.\- + "\<cls>", "\<pad>", "\<eos>", "\<unk>", "\<null_1>", "\<mask>"|one token per residue; context up to 2048 (vs 1024 for ESM-2)|
 |ESM3|3 tracks: sequence 33 + structure 4096+5 + function keywords|seq: LAGVSERTIDPKQNFYMHWCXBUZO\.\- + "\<cls>", "\<pad>", "\<eos>", "\<unk>", "\<mask>" (33); struct: VQ-VAE 4096 codes + "\<mask>", "\<eos>", "\<bos>", "\<pad>", "\<chainbreak>"; func: GO/InterPro keywords + "\<lsh:i>" + "\<pad>", "\<motif>", "\<unk>", "\<none>"|generative masked LM over all tracks; per-residue structure codes, multi-hot function annotations|
 |AbLang-1|20 aa + X + * + special tokens|ACDEFGHIKLMNPQRSTVWY + X + * (gap/missing residue) + "[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]"|one token per residue, uppercase, space-separated; * marks missing residues to restore|
-|AbLang-2|vocab_size 21: 17 residue tokens + 4 specials|ACDEFGHIKLMNPQRSTVWY with U,Z,O,B -> X + "[CLS]", "[SEP]", "[MASK]", "[PAD]"|one token per residue, uppercase, space-separated; paired input = VH + [SEP] + VL; MLM: 1-25% of residues selected, 80/10/10|
+|AbLang-2|vocab_size 37: 20 aa + X Z B J U O + . * - ? + 7 specials|ACDEFGHIKLMNPQRSTVWY + X Z B J U O + . * - ? + "\<pad>", "\<cls>", "\<eos>", "\<unk>", "\<mask>", "\<null>", "\|" (sep)|one token per residue; paired input = VH + \| + VL; * = missing residue|
