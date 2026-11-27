@@ -33,6 +33,17 @@ Any recent mdbook release works; the command above fetches v0.5.4 for Linux x86_
 Output is written to `book/` — open `book/index.html` in a browser, or serve the
 folder with any static file server.
 
+## Deploy to GitHub Pages
+
+Every push to `main` that touches `src/`, `theme/`, `book.toml` or the workflow
+itself runs `.github/workflows/deploy.yml`: it downloads mdbook v0.5.4, runs
+`mdbook build`, and publishes `book/` to GitHub Pages with the official
+`actions/upload-pages-artifact` + `actions/deploy-pages` actions. Only the
+markdown and theme are in git; the HTML is rendered in CI.
+
+One-time setup: in the repo settings under **Pages → Build and deployment →
+Source**, select **GitHub Actions**. No secrets are needed.
+
 ## Develop locally
 
 ```sh
