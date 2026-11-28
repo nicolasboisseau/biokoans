@@ -15,9 +15,10 @@ This page is a compact review of the main protein language models issued in open
 |ESM-C|2024|encoder-only transformer, Pre-LN + RoPE + SwiGLU, no biases|proteins|300M/600M/6B, MIT weights; 6.2T tokens from UniRef+MGnify+JGI (70% identity clusters), context 512 then 2048; 300M ~ ESM2-650M perf; representation model, generation is ESM3|
 |AbLang-1|2022|RoBERTa-style encoder (AbHead, hidden 768), MLM|antibodies|heavy model on 14.1M OAS heavy seqs, light on 187K light seqs; MLM: 1-25% of residues selected, 80/10/10; restores missing residues (*) better than IMGT germlines and ESM-1b, 7x faster|
 |AbLang-2|2024|encoder-only transformer, 12 layers x 480 hidden (20 heads), SwiGLU + RoPE|antibodies|OAS 35.6M unpaired + 1.26M paired; unpaired and paired checkpoints (ablang2-paired); reduces germline bias for residue prediction and design|
+|AntiBERTy|2021|BERT, 8 layers x 512 hidden (8 heads), 26M params, MLM + classification heads (species, chain type, CDR grafting)|antibodies|558M antibody variable-domain seqs from OAS; MIT code + weights (HF jeffruffolo/AntiBERTy, arXiv 2112.07782); embeddings used by IgFold|
 
 ## Protein language models based on sequence and structure
-a
+
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
 |SaNano|2026|SaProt|VHH||
@@ -45,3 +46,4 @@ a
 |ESM3|3 tracks: sequence 33 + structure 4096+5 + function keywords|seq: LAGVSERTIDPKQNFYMHWCXBUZO\.\- + "\<cls>", "\<pad>", "\<eos>", "\<unk>", "\<mask>" (33); struct: VQ-VAE 4096 codes + "\<mask>", "\<eos>", "\<bos>", "\<pad>", "\<chainbreak>"; func: GO/InterPro keywords + "\<lsh:i>" + "\<pad>", "\<motif>", "\<unk>", "\<none>"|generative masked LM over all tracks; per-residue structure codes, multi-hot function annotations|
 |AbLang-1|20 aa + X + * + special tokens|ACDEFGHIKLMNPQRSTVWY + X + * (gap/missing residue) + "[PAD]", "[UNK]", "[CLS]", "[SEP]", "[MASK]"|one token per residue, uppercase, space-separated; * marks missing residues to restore|
 |AbLang-2|vocab_size 37: 20 aa + X Z B J U O + . * - ? + 7 specials|ACDEFGHIKLMNPQRSTVWY + X Z B J U O + . * - ? + "\<pad>", "\<cls>", "\<eos>", "\<unk>", "\<mask>", "\<null>", "\|" (sep)|one token per residue; paired input = VH + \| + VL; * = missing residue|
+|AntiBERTy|25 tokens: 20 aa + 5 specials|"[PAD]"=0, "[UNK]"=1, "[CLS]"=2, "[SEP]"=3, "[MASK]"=4, then ACDEFGHIKLMNPQRSTVWY (ids 5-24)|one token per residue (plain string read char-by-char, no sub-word splitting); wrapped as [CLS] seq [SEP]; right-padded with [PAD] to longest in batch + attention mask; max 512 positions = 510 residues; uppercase only, anything outside the 20 aa becomes [UNK]; masked residues written as "_" in inputs, mapped to [MASK]|
