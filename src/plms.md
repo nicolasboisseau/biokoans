@@ -1,5 +1,6 @@
-# Protein Language Models
+# Open sourced Protein Language Models
 
+This page is a compact review of the main protein language models issued in open source.
 
 ## Protein language models based on sequence
 
@@ -9,6 +10,7 @@
 |ESM-1|2020|BERT|proteins|protein_bert_base|
 |ESM-1b|2020|ROBERTA|proteins|roberta_large|
 |ESM-1v|2021|ROBERTA|proteins|roberta_large - trained on uniref90|
+|ProtT5|2021|T5 encoder-decoder (XL = T5-3B, XXL = T5-11B), encoder used for embeddings|proteins|ProtTrans; pretrained on BFD100 then refined on UniRef50 (45M seqs), seq len 512, span-corruption objective (15% of residues masked); open weights on HF: Rostlab/prot_t5_xl_uniref50, Rostlab/prot_t5_xxl_uniref50|
 |ESM2|2022|encoder-only transformer, BERT-style MLM + RoPE positional embeddings|proteins|6 scales 8M-15B on UniRef50 (650M = 33 layers x 1280 dim, 15B = 48 x 5120); 15B is the ESMFold backbone|
 |ESM-C|2024|encoder-only transformer, Pre-LN + RoPE + SwiGLU, no biases|proteins|300M/600M/6B, MIT weights; 6.2T tokens from UniRef+MGnify+JGI (70% identity clusters), context 512 then 2048; 300M ~ ESM2-650M perf; representation model, generation is ESM3|
 |AbLang-1|2022|RoBERTa-style encoder (AbHead, hidden 768), MLM|antibodies|heavy model on 14.1M OAS heavy seqs, light on 187K light seqs; MLM: 1-25% of residues selected, 80/10/10; restores missing residues (*) better than IMGT germlines and ESM-1b, 7x faster|
@@ -34,6 +36,7 @@ a
 |model|tokens|details|comment|
 |--|--|--|--|
 |ProtBERT|20 aa + U (selenocystein) + X (unknown) + extra tokens|ACDEFGHIKLMNPQRSTVWY + U + X '\<OTHER>', '\<START>', '\<END>', '\<PAD>'|sequence has a start and end token, other is when completely unknown|
+|ProtT5|20 aa + X (unknown) + special tokens; rare aa U/Z/O/B mapped to X|ACDEFGHIKLMNPQRSTVWY + X, space-separated ("P R T E I N O") so each residue is one token inside the 32,100-token T5 SentencePiece vocab + "\<pad>"=0, "\</s>"=1, "\<unk>"=2, \<extra_id_0>..\<extra_id_99> sentinels|uppercase only (do_lower_case=False); one token per residue plus trailing \</s>; masking is T5-style span corruption via the \<extra_id_*> sentinels, there is no [MASK] token|
 |esm-1|20 aa + XBUZO (nonstandard or unk), dot for gaps?|LAGVSERTIDPKQNFYMHWCXBUZO\.\- "\<null_0>", "\<pad>", "\<eos>", "\<unk>","\<cls>", "\<mask>", "\<sep>"||
 |esm-1b|20 aa + XBUZO (nonstandard or unk), dot for gaps?|LAGVSERTIDPKQNFYMHWCXBUZO\.\- "\<pad>", "\<eos>", "\<unk>","\<cls>", "\<mask>"||
 |esm-1v|20 aa + XBUZO (nonstandard or unk), dot for gaps?|LAGVSERTIDPKQNFYMHWCXBUZO\.\- "\<pad>", "\<eos>", "\<unk>","\<cls>", "\<mask>"||
