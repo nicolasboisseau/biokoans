@@ -4,7 +4,7 @@ This page is a compact review of the main protein language models issued in open
 Folding models are not covered in this page.
 
 
-## Protein language models based on sequence
+## pLMs based on sequence
 
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
@@ -24,16 +24,22 @@ Folding models are not covered in this page.
 
 To add: IgT5, IgLM
 
-## Multimodal Protein language models
+## Multimodal pLMs
 
+
+### Trimodal models
 
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
-|SaProt|2023|SaProt|proteins|structure-aware vocabulary combining residues with Foldseek 3Di states|
 |ESM3|2024|multimodal generative transformer (sequence+structure+function token tracks)|proteins|1.4B open (`esm3_sm_open_v1`), also 7B and 98B; generative masked LM with iterative sampling over all tracks; 98B trained on 2.78B proteins / 771B tokens; generated esmGFP|
-|SaNano|2026|SaProt|VHH|fine-tuned from SaProt-650M on VHH sequences, using sequence plus predicted structure.|
 
-To add: ProstT5, ProSST
+### Sequence and structure based models
+|model|year|architecture|type|comment|
+|--|--|--|--|--|
+|SaProt|2023|SaProt|proteins|structure-aware vocabulary combining residues with Foldseek 3Di states|
+|ProstT5|2024|T5 encoder-decoder, ProtT5-XL-U50 scale (24 layers x 1024 dim, d_ff 16384, ~3B params); span-corruption continued on 3Di+AA then bilingual translation; finetuned from ProtT5-XL-U50|proteins (seq + 3Di structure)|translates between AA sequences and 3Di structure strings (Foldseek 20-state alphabet) on 17M high-quality AlphaFoldDB structures; direction via \<AA2fold> / \<fold2AA> prefix tokens, 3Di cast to lowercase; uses: embeddings, AA->3Di "folding" feeding Foldseek (3 orders of magnitude faster 3Di derivation), 3Di->AA inverse folding, remote homology (SCOPe40), CATH classification; HF Rostlab/ProstT5 (MIT), NAR Genom Bioinform 6(4):lqae150 (bioRxiv 2023.07)|
+|ProSST|2024|Transformer encoder, 12 layers x 768 hidden (12 heads, FFN 3072, ~86M params, relative positions) with sequence-structure disentangled attention (aa2pos/pos2aa/aa2ss/ss2aa) + GVP structure quantizer, MLM 15%|proteins (seq + quantized structure)|structure -> tokens via GVP encoder of each residue's local environment + pre-trained k-means clustering into K discrete tokens (K=20/128/512/1024/2048/4096, one HF ckpt per K); pretrained with MLM on 18.8M AlphaFoldDB structures (90% set, 100k val, >30% identity dedup, max 2048 residues); HF AI4Protein/ProSST-2048 etc., GitHub openmedlab/ProSST (also in VenusFactory2); NeurIPS 2024, bioRxiv 2024.04.15.589672; SOTA zero-shot mutation-effect prediction (ProteinGym) among baselines incl. SaProt/ESM-2|
+|SaNano|2026|SaProt|VHH|fine-tuned from SaProt-650M on VHH sequences, using sequence plus predicted structure.|
 
 
 ### Inverse Folding models (Sequence and structure)
@@ -45,11 +51,11 @@ To add: ProstT5, ProSST
 
 To add: ProteinMPNN, LigandMPNN
 
-## Tokenisers
+## Tokenizations
 
 |model|tokens|details|comment|
 |--|--|--|--|
-|ProtBERT|30 tokens: 20 aa + X U B Z O + 5 specials|ACDEFGHIKLMNPQRSTVWY + XUBZO (ids 25-29) + "[PAD]"=0 "[UNK]"=1 "[CLS]"=2 "[SEP]"=3 "[MASK]"=4 (same 30-token vocab on HF as ProtBert-BFD, see IgBert row)|uppercase only, space-separated, one token per residue; rare aa U/Z/O/B mapped to X in the training data; wrapped as [CLS] seq [SEP], padded with [PAD] + attention mask|
+|ProtBERT|30 tokens: 20 aa + X U B Z O + 5 specials|ACDEFGHIKLMNPQRSTVWY + XUBZO (ids 25-29) + "[PAD]"=0 "[UNK]"=1 "[CLS]"=2 "[SEP]"=3 "[MASK]"=4 (same 30-token vocab on HF as ProtBert-BFD, see IgBert row)|uppercase only, space-separated ("P R T ..."), one token per residue; rare aa U/Z/O/B mapped to X in the training data; wrapped as [CLS] seq [SEP], right-padded with [PAD] + attention mask|
 |esm-1|20 aa + XBUZO (nonstandard or unk), dot for gaps?|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<null_0>" "\<pad>" "\<eos>" "\<unk>" "\<cls>" "\<mask>" "\<sep>"||
 |esm-1b|20 aa + XBUZO (nonstandard or unk), dot for gaps?|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<pad>" "\<eos>" "\<unk>" "\<cls>" "\<mask>" "\<null_1>"||
 |ProtT5|20 aa + X (unknown) + special tokens; rare aa U/Z/O/B mapped to X|ACDEFGHIKLMNPQRSTVWY + X + "\<pad>"=0 "\</s>"=1 "\<unk>"=2 + \<extra_id_0>..\<extra_id_99> sentinels|uppercase only (do_lower_case=False); space-separated ("P R T E I N O") so each residue is one token inside the 32,100-token T5 SentencePiece vocab, plus trailing \</s>; masking is T5-style span corruption via the \<extra_id_*> sentinels, there is no [MASK] token|
@@ -63,3 +69,5 @@ To add: ProteinMPNN, LigandMPNN
 |AbLang-2|vocab_size 37: 20 aa + X Z B J U O + . * - ? + 7 specials|ACDEFGHIKLMNPQRSTVWY + XZBJUO + . * - ? + "\<pad>" "\<cls>" "\<eos>" "\<unk>" "\<mask>" "\<null>" "\|"|one token per residue; paired input = VH + \| + VL; * = missing residue|
 |IgBert|30 tokens: 20 aa + X U B Z O + 5 specials|ACDEFGHIKLMNPQRSTVWY + XUBZO (ids 5-29) + "[PAD]"=0 "[UNK]"=1 "[CLS]"=2 "[SEP]"=3 "[MASK]"=4|same vocab as ProtBert-BFD on HF; BertTokenizer, do_lower_case=False; one token per residue from space-separated input ("V Q L ..."), no sub-word splitting, anything outside the vocab becomes [UNK]; unpaired input wrapped as [CLS] seq [SEP]; paired input = [CLS] heavy [SEP] light [SEP] ("H H ... [SEP] L L ..."); right-padded with [PAD] + attention mask; MLM corruption: 15% of tokens selected, 80% -> [MASK], 10% random token, 10% unchanged|
 |nanoBERT|25 tokens: 20 aa + 5 specials|ACDEFGHIKLMNPQRSTVWY (ids 5-24) + "\<s>"=0 "\<pad>"=1 "\</s>"=2 "\<unk>"=3 "\<mask>"=4; vocab.json + merges.txt with no merges (single chars only), RoBERTa-style tokenizer|one token per residue, plain string read char-by-char ("EV\<mask>LVES..."), no space separation, no sub-word splitting; wrapped as \<s> seq \</s>, padded with \<pad>; no X/U/B/Z/O in vocab, anything outside the 20 aa becomes \<unk>; max 202 positions = 200 residues + \<s> \</s>|
+|ProstT5|seq: 20 aa + X; struct: 20 3Di letters; + T5 specials|seq: ACDEFGHIKLMNPQRSTVWY + X (UZOB mapped to X) + struct: 20 Foldseek 3Di states cast to lowercase + "\<pad>"=0 "\</s>"=1 "\<unk>"=2 + \<extra_id_*> sentinels + "\<AA2fold>" / "\<fold2AA>" direction prefixes; T5Tokenizer (spiece.model, ProstT5 vocab_size 150)|both modalities space-separated, one token per residue (AA) or per structure state (3Di), uppercase AA / lowercase 3Di, do_lower_case=False; rare aa U/Z/O/B -> X; masking is T5-style span corruption via \<extra_id_*> sentinels; prepend \<AA2fold> (AA->3Di) or \<fold2AA> (3Di->AA)|
+|ProSST|seq 25 tokens + struct K quantized tokens|seq: ACDEFGHIKLMNPQRSTVWY (ids 3-22) + "\<pad>"=0 "\<cls>"=1 "\<eos>"=2 "\<unk>"=23 "\<mask>"=24 (EsmTokenizer); struct: K=2048 discrete tokens from GVP+k-means quantizer, ss_vocab_size 2051 incl. specials (K=20/128/512/1024/2048/4096 per checkpoint)|one token per residue; structure tokens computed from PDB by PdbQuantizer (GVP encoder of residue local environment, then k-means); input = AA seq + structure token seq, max 2048; MLM 15% masked (80/10/10); disentangled relative-position attention over aa/pos/ss pairs|
