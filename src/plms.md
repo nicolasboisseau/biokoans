@@ -16,13 +16,16 @@ Folding models are not covered in this page.
 |AntiBERTy|2021|BERT, 8 layers x 512 hidden (8 heads), 26M params, MLM + classification heads (species, chain type, CDR grafting)|antibodies|558M antibody variable-domain seqs from OAS; MIT code + weights (HF jeffruffolo/AntiBERTy, arXiv 2112.07782); embeddings used by IgFold|
 |ESM2|2022|encoder-only transformer, BERT-style MLM + RoPE positional embeddings|proteins|6 scales 8M-15B on UniRef50 (650M = 33 layers x 1280 dim, 15B = 48 x 5120); 3B is the ESMFold backbone|
 |AbLang-1|2022|RoBERTa-style encoder (AbHead, hidden 768), MLM|antibodies|heavy model on 14.1M OAS heavy seqs, light on 187K light seqs; MLM: 1-25% of residues selected, 80/10/10; restores missing residues (*) better than IMGT germlines and ESM-1b, 7x faster|
+|ProteinBERT|2022|BERT-inspired with separate local (per-residue conv) and global (whole-sequence) representations, linked by global-attention layers of linear (not quadratic) complexity in seq length; ~16M params; flexible input lengths 128/512/1024 tokens|proteins|pretrained on ~106M UniRef90 proteins with a mixed MLM + ELECTRA objective plus a GO-annotation-recovery auxiliary task; open-source MIT: GitHub nadavbra/protein_bert (Keras/TF), HF GrimSqueaker/proteinBERT and Zakia/ProteinBERT, unofficial PyTorch port lucidrains/protein-bert-pytorch; Bioinformatics 38(8):2102-2110, doi 10.1093/bioinformatics/btac020 (bioRxiv 2021.05.24.445464); SOTA on TAPE benchmarks at the time, small and fast; NOT the same model as ProtTrans ProtBERT (different team, architecture, objective, data)|
 |ESM-C|2024|encoder-only transformer, Pre-LN + RoPE + SwiGLU, no biases|proteins|300M/600M/6B, MIT weights; 6.2T tokens from UniRef+MGnify+JGI (70% identity clusters), context 512 then 2048; 300M ~ ESM2-650M perf; representation model, generation is ESM3|
 |AbLang-2|2024|encoder-only transformer, 12 layers x 480 hidden (20 heads), SwiGLU + RoPE|antibodies|OAS 35.6M unpaired + 1.26M paired; unpaired and paired checkpoints (ablang2-paired); reduces germline bias for residue prediction and design|
 |IgBert|2024|BERT-large = ProtBert (30 layers x 1024 hidden, FFN 4096, 16 heads, ~420M params), MLM 15% (80/10/10), initialised from ProtBert-BFD weights|antibodies|stage-2 pre-training on >2B unpaired OAS seqs (HF Exscientia/IgBert_unpaired), then fine-tuned on ~2M paired OAS heavy+light seqs (95% MMseqs2 clusters, HF Exscientia/IgBert), MIT, arXiv 2403.17889; SOTA vs other pLMs on sequence recovery (CDR masking), binding affinity and expression prediction; handles unpaired or paired input|
+|nanoBERT|2024|BERT/RoBERTa encoder, MLM; nanoBERT_small = 6 layers x 320 hidden (20 heads, FFN 3072, ~14M params, max 202 positions), nanoBERT_big = AntiBERTa-like 86M params (hidden 768)|nanobodies (VHH)|MLM on 10M non-redundant INDI nanobody seqs (100k val) following AntiBERTa/AntiBERTy protocols; gene-agnostic position-wise infilling / mutational map of VHH sequences; HF NaturalAntibody/nanoBERT (small ckpt, CC-BY-NC-SA-4.0), Bioinformatics Advances 2024 doi 10.1093/bioadv/vbae033 (bioRxiv 2024.01.31.578143); outperforms human-antibody pLMs and ESM-2 on natural nanobody infilling|
 
-To add: IgT5, IgLM, nanoBERT
+To add: IgT5, IgLM
 
-## Protein language models based on sequence and structure
+## Multimodal Protein language models
+
 
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
@@ -32,7 +35,8 @@ To add: IgT5, IgLM, nanoBERT
 
 To add: ProstT5, ProSST
 
-### Inverse Folding models
+
+### Inverse Folding models (Sequence and structure)
 
 |model|year|architecture|comment|
 |--|--|--|--|
@@ -45,7 +49,7 @@ To add: ProteinMPNN, LigandMPNN
 
 |model|tokens|details|comment|
 |--|--|--|--|
-|ProtBERT|20 aa + U (selenocystein) + X (unknown) + extra tokens|ACDEFGHIKLMNPQRSTVWY + U + X + '\<OTHER>' '\<START>' '\<END>' '\<PAD>'|sequence has a start and end token, other is when completely unknown|
+|ProtBERT|30 tokens: 20 aa + X U B Z O + 5 specials|ACDEFGHIKLMNPQRSTVWY + XUBZO (ids 25-29) + "[PAD]"=0 "[UNK]"=1 "[CLS]"=2 "[SEP]"=3 "[MASK]"=4 (same 30-token vocab on HF as ProtBert-BFD, see IgBert row)|uppercase only, space-separated, one token per residue; rare aa U/Z/O/B mapped to X in the training data; wrapped as [CLS] seq [SEP], padded with [PAD] + attention mask|
 |esm-1|20 aa + XBUZO (nonstandard or unk), dot for gaps?|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<null_0>" "\<pad>" "\<eos>" "\<unk>" "\<cls>" "\<mask>" "\<sep>"||
 |esm-1b|20 aa + XBUZO (nonstandard or unk), dot for gaps?|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<pad>" "\<eos>" "\<unk>" "\<cls>" "\<mask>" "\<null_1>"||
 |ProtT5|20 aa + X (unknown) + special tokens; rare aa U/Z/O/B mapped to X|ACDEFGHIKLMNPQRSTVWY + X + "\<pad>"=0 "\</s>"=1 "\<unk>"=2 + \<extra_id_0>..\<extra_id_99> sentinels|uppercase only (do_lower_case=False); space-separated ("P R T E I N O") so each residue is one token inside the 32,100-token T5 SentencePiece vocab, plus trailing \</s>; masking is T5-style span corruption via the \<extra_id_*> sentinels, there is no [MASK] token|
@@ -53,7 +57,9 @@ To add: ProteinMPNN, LigandMPNN
 |esm-1v|20 aa + XBUZO (nonstandard or unk), dot for gaps?|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<pad>" "\<eos>" "\<unk>" "\<cls>" "\<mask>"||
 |ESM2|20 canonical aa, plus `X` (unknown), `B` (Asx), `Z` (Glx), `U` (selenocysteine), `O` (pyrrolysine), `.`/`-` for gaps; anything else falls back to `<unk>`.|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<cls>" "\<pad>" "\<eos>" "\<unk>" "\<null_1>" "\<mask>"|The vocabulary has **33 tokens**, identical to ESM-1b UniRef50.|
 |AbLang-1|20 aa + X + * + special tokens|ACDEFGHIKLMNPQRSTVWY + X + * + "[PAD]" "[UNK]" "[CLS]" "[SEP]" "[MASK]"|one token per residue, uppercase, space-separated; * marks missing residues to restore|
+|ProteinBERT|26 tokens: 20 aa + U + X + OTHER + START/END/PAD|ACDEFGHIKLMNPQRSTVWY + U + X + '\<OTHER>' '\<START>' '\<END>' '\<PAD>'|one token per residue; each sequence wrapped as \<START> seq \<END>, padded with \<PAD>; \<OTHER> = completely unknown residue|
 |ESM-C|33 tokens, same alphabet as ESM-2|ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<cls>" "\<pad>" "\<eos>" "\<unk>" "\<null_1>" "\<mask>"|EsmSequenceTokenizer; one token per residue; context up to 2048 (vs 1024 for ESM-2)|
 |ESM3|3 tracks: sequence 33 + structure 4096+5 + function keywords|seq: ACDEFGHIKLMNPQRSTVWY + XBUZO + . - + "\<cls>" "\<pad>" "\<eos>" "\<unk>" "\<mask>" (33); struct: VQ-VAE 4096 codes + "\<mask>" "\<eos>" "\<bos>" "\<pad>" "\<chainbreak>"; func: GO/InterPro keywords + "\<lsh:i>" "\<pad>" "\<motif>" "\<unk>" "\<none>"|generative masked LM over all tracks; per-residue structure codes, multi-hot function annotations|
 |AbLang-2|vocab_size 37: 20 aa + X Z B J U O + . * - ? + 7 specials|ACDEFGHIKLMNPQRSTVWY + XZBJUO + . * - ? + "\<pad>" "\<cls>" "\<eos>" "\<unk>" "\<mask>" "\<null>" "\|"|one token per residue; paired input = VH + \| + VL; * = missing residue|
 |IgBert|30 tokens: 20 aa + X U B Z O + 5 specials|ACDEFGHIKLMNPQRSTVWY + XUBZO (ids 5-29) + "[PAD]"=0 "[UNK]"=1 "[CLS]"=2 "[SEP]"=3 "[MASK]"=4|same vocab as ProtBert-BFD on HF; BertTokenizer, do_lower_case=False; one token per residue from space-separated input ("V Q L ..."), no sub-word splitting, anything outside the vocab becomes [UNK]; unpaired input wrapped as [CLS] seq [SEP]; paired input = [CLS] heavy [SEP] light [SEP] ("H H ... [SEP] L L ..."); right-padded with [PAD] + attention mask; MLM corruption: 15% of tokens selected, 80% -> [MASK], 10% random token, 10% unchanged|
+|nanoBERT|25 tokens: 20 aa + 5 specials|ACDEFGHIKLMNPQRSTVWY (ids 5-24) + "\<s>"=0 "\<pad>"=1 "\</s>"=2 "\<unk>"=3 "\<mask>"=4; vocab.json + merges.txt with no merges (single chars only), RoBERTa-style tokenizer|one token per residue, plain string read char-by-char ("EV\<mask>LVES..."), no space separation, no sub-word splitting; wrapped as \<s> seq \</s>, padded with \<pad>; no X/U/B/Z/O in vocab, anything outside the 20 aa becomes \<unk>; max 202 positions = 200 residues + \<s> \</s>|
