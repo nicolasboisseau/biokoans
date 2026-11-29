@@ -1,7 +1,5 @@
-# Open sourced Protein Language Models
-
-This page is a compact review of the main protein language models issued in open source.
-Folding models are not covered in this page.
+# open models for protein sequence representation and design
+This page is a compact review of the main protein oriented models / language models issued in open source.
 
 
 ## pLMs based on sequence
