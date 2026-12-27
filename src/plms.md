@@ -4,7 +4,7 @@ This page is a compact review of the main protein oriented models / language mod
 
 ## Unimodal pLMs
 
-Protein language models have been initially build from sequence alone.
+Protein language models have been initially built from sequence alone.
 
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
@@ -26,6 +26,8 @@ Protein language models have been initially build from sequence alone.
 
 ## Bimodal pLMs
 
+Models that combine sequence with structure — either as an input modality or, for inverse folding, as the conditioning signal for sequence design.
+
 ### Sequence & structure
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
@@ -45,6 +47,8 @@ Protein language models have been initially build from sequence alone.
 |LigandMPNN|2025|MPNN: 3 encoder + 3 decoder layers, 128 hidden dims, ~2.6M params; same core architecture as ProteinMPNN plus an extra protein-ligand encoder block operating on 3 graphs (protein-only, intraligand, protein-ligand); order-agnostic autoregressive decoding (random permutation order); structure input = backbone geometry only (N/Ca/C/O + virtual Cb pairwise distances as edge features), ligand atoms are NOT tokenized into the sequence: ligand atoms become graph nodes with residue-ligand geometry edges feeding the protein-ligand encoder|extends ProteinMPNN to non-protein components (small molecules, nucleotides, metal ions, peptides); trained on PDB assemblies as of Dec 16 2022 (X-ray/cryoEM <= 3.5 A, < 6k residues, 30% sequence-identity clusters) with backbone-noise augmentation (checkpoints v_32_002/005/010/020/025/030 = noise 0.02-0.30 A); native sequence recovery on ligand-contacting residues: 63.3% small molecules (vs 50.5% ProteinMPNN, 50.4% Rosetta), 50.5% nucleotides (vs 34.0%), 77.5% metals (vs 40.6%); experimentally rescued failed small-molecule binders; open code + weights GitHub dauparas/LigandMPNN (MIT); Dauparas et al., Nature Methods 22:717-723, doi 10.1038/s41592-025-02626-1 (bioRxiv 2023.12.22.573103)|
 
 ## Trimodal pLMs
+
+Generative models spanning sequence, structure and function in a single token space.
 
 |model|year|architecture|type|comment|
 |--|--|--|--|--|
