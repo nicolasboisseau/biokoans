@@ -754,3 +754,52 @@ html:not(.js) .sidebar-resize-handle {
     /* mdbook's margin for h2 is way too large. */
     margin: 10px;
 }
+
+/* --- retrofuturist chrome --- */
+
+.menu-title {
+    font-family: var(--display-font);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 1.5rem;
+    color: var(--accent-2);
+}
+
+:is(.navy, .tmpout, .coal, .ayu) .menu-title {
+    color: var(--accent);
+    text-shadow: 0 0 10px rgba(250, 204, 21, 0.45);
+}
+
+#mdbook-menu-bar {
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--sidebar-spacer);
+}
+
+#mdbook-menu-bar .icon-button:hover,
+#mdbook-menu-bar .fa-svg:hover {
+    color: var(--icons-hover);
+}
+
+.sidebar .chapter li a:hover {
+    color: var(--icons-hover);
+}
+
+.sidebar .chapter li.active > a,
+.sidebar .chapter li a.active {
+    color: var(--sidebar-active);
+}
+
+:is(.navy, .tmpout, .coal, .ayu) .sidebar .chapter li.active > a,
+:is(.navy, .tmpout, .coal, .ayu) .sidebar .chapter li a.active {
+    text-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+}
+
+.theme-popup {
+    border: 1px solid var(--theme-popup-border);
+    border-radius: 8px;
+}
+
+.theme-popup .theme-selected {
+    color: var(--sidebar-active);
+    font-weight: 700;
+}

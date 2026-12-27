@@ -1,0 +1,78 @@
+/* Retrofuturist dark syntax (ayu variant): deep-purple code bg */
+
+.hljs {
+  display: block;
+  overflow-x: auto;
+  background: #150a2b;
+  color: #e9e0fb;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #7e68b8;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag {
+  color: #e879f9;
+  font-weight: 700;
+}
+
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet {
+  color: #fde047;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-meta {
+  color: #fbbf24;
+}
+
+.hljs-title,
+.hljs-section {
+  color: #c084fc;
+  font-weight: 700;
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attribute,
+.hljs-attr,
+.hljs-tag,
+.hljs-name {
+  color: #f0abfc;
+}
+
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-type,
+.hljs-params {
+  color: #facc15;
+}
+
+.hljs-regexp,
+.hljs-link {
+  color: #fde047;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+  color: #fde047;
+}
+
+.hljs-addition {
+  color: #34d399;
+  background-color: rgba(52, 211, 153, 0.12);
+}
+
+.hljs-deletion {
+  color: #fb7185;
+  background-color: rgba(251, 113, 133, 0.12);
+}
