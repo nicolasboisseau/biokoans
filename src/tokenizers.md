@@ -28,3 +28,34 @@
 |ProSST|seq 25 tokens + struct K quantized tokens|seq: ACDEFGHIKLMNPQRSTVWY (ids 3-22) + "\<pad>"=0 "\<cls>"=1 "\<eos>"=2 "\<unk>"=23 "\<mask>"=24 (EsmTokenizer); struct: K=2048 discrete tokens from GVP+k-means quantizer, ss_vocab_size 2051 incl. specials (K=20/128/512/1024/2048/4096 per checkpoint)|one token per residue; structure tokens computed from PDB by PdbQuantizer (GVP encoder of residue local environment, then k-means); input = AA seq + structure token seq, max 2048; MLM 15% masked (80/10/10); disentangled relative-position attention over aa/pos/ss pairs|
 |SaProt|vocab_size 446: 400 SA tokens (20 aa x 20 Foldseek 3Di) + ESM specials|EsmTokenizer with extended alphabet; each residue = ONE token pairing AA + 3Di of the same residue; SA sequence written with "#" separators between AA and 3Di ("M#EvVpQpL#Vy..."), "#" also marks low-confidence (pLDDT<70) 3Di; structure -> 3Di via Foldseek on AF2/ESMFold predictions or PDB; MLM 15% masked|
 |SaNano|same as SaProt (vocab 446, tokenizer inherited from SaProt_650M_PDB)|SA tokens AA+3Di; when structure is unavailable the input is "#".join(seq) (all 3Di masked); EsmTokenizer from novonordisk-red/SaNano; MLM 15% uniform masking during LoRA fine-tune|
+
+## Token matrix
+
+One row per model, `X` = token present in the vocabulary. `20aa` = all 20 canonical amino acids (A Ala, R Arg, N Asn, D Asp, C Cys, Q Gln, E Glu, G Gly, H His, I Ile, L Leu, K Lys, M Met, F Phe, P Pro, S Ser, T Thr, W Trp, Y Tyr, V Val). Extras: X unknown, U selenocysteine, B Asx, Z Glx, O pyrrolysine, J (AbLang-2 only), `.`/`-` gaps, `*` missing residue, `?` reserved. Then one column per special-token identifier, BERT-style `[...]` vs ESM/T5-style `<...>`; models sharing a token style share the column. The last column lists model-specific extras.
+
+|model|20aa|X|U|B|Z|O|J|`.`|`-`|`*`|`?`|\[PAD\]|\[UNK\]|\[CLS\]|\[SEP\]|\[MASK\]|\<pad>|\<unk>|\<cls>|\<s>|\<eos>|\</s>|\<mask>|\<sep>|\<null*>|\<extra_id_*>|other specials|
+|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|
+|ProtBERT|X|X|X|X|X|X||||||X|X|X|X|X|||||||||||vocab 30|
+|esm-1|X|X|X|X|X|X||X|X||||||||X|X|X||X||X|X|X||vocab 33|
+|esm-1b|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||X||vocab 33|
+|esm-1v|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||||vocab 33|
+|ProtT5|X|X|||||||||||||||X|X||||X||||X|no [MASK]; 32,100 SentencePiece|
+|AntiBERTy|X|||||||||||X|X|X|X|X|||||||||||vocab 25; non-20aa -> [UNK]|
+|ESM2|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||X||vocab 33|
+|AbLang-1|X|X||||||||X||X|X|X|X|X|||||||||||* = missing residue|
+|ProteinBERT|X|X|X||||||||||||||||||||||||\<OTHER> \<START> \<END> \<PAD> (vocab 26)|
+|IgLM|X|||||||||||X|X|X|X|X|||||||||||+ [HEAVY]/[LIGHT] + 6 species tokens (vocab 33)|
+|ProteinMPNN|X|X||||||||||X||||X|||||||||||vocab 23; X doubles as mask; structure not tokenized|
+|ESM-IF|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||||seq vocab 33; structure not tokenized|
+|ANTIFOLD|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||||seq vocab 33; structure not tokenized|
+|LigandMPNN|X|X||||||||||X|||||||||||||||vocab 22; X doubles as mask; ligand atoms = graph nodes, not tokens|
+|ESM-C|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||X||vocab 33|
+|ESM3|X|X|X|X|X|X||X|X||||||||X|X|X||X||X||||+ struct track 4096 VQ-VAE + \<bos> \<chainbreak>; func keywords \<lsh:i> \<motif> \<none>|
+|AbLang-2|X|X|X|X|X|X|X|X|X|X|X||||||X|X|X||X||X||X||+ \| chain separator (vocab 37); * = missing|
+|IgBert|X|X|X|X|X|X||||||X|X|X|X|X|||||||||||vocab 30|
+|IgT5|X|X|X|X|X|X|||||||||||X|X||||X||||X|custom vocab 128|
+|nanoBERT|X||||||||||||||||X|X||X||X|X||||vocab 25; non-20aa -> \<unk>|
+|ProstT5|X|X|||||||||||||||X|X||||X||||X|+ \<AA2fold>/\<fold2AA> (vocab 150); + 20 lowercase 3Di letters; UZOB->X|
+|ProSST|X||||||||||||||||X|X|X||X||X||||seq vocab 25; + K quantized struct tokens (ss_vocab 2051 @ K=2048)|
+|SaProt|X||||||||||||||||X|X|X||X||X||X||vocab 446 = 400 SA pairs (20 aa x 20 3Di) + ESM specials|
+|SaNano|X||||||||||||||||X|X|X||X||X||X||same as SaProt (vocab 446)|
