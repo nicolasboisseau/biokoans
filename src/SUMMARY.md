@@ -1,5 +1,3 @@
 # Summary
-
-[protein language models](plms.md)
+[Protein language models](plms.md)
 [Tokenizers](tokenizers.md)
-
