@@ -1,12 +1,6 @@
 # Biological Koans
 
-> Koan and sequence. Answer and fold.
-
-Joshu came to the master and asked: "Master, how does my question fold?"
-
-The master answered: `<mask>`.
-
-Joshu was enlightened.
+> Koan and sequence. Is the fold the right answer?
 
 ____
 
@@ -19,5 +13,7 @@ A compact reference of **open-source protein language models (pLMs)** and their 
 ## Pages
 
 - [Protein language models](plms.md) — one row per model, grouped as unimodal (sequence only), bimodal (sequence + structure, inverse folding) and trimodal (sequence + structure + function).
+- [Datasets](datasets.md) — one row per pretraining/training dataset referenced in plms.md: content, models that used it, and a link to the original source.
 - [Tokenizers](tokenizers.md) — per-model tokenization details, plus a compact token matrix (one row per model, one column per token, `X` = present in the vocabulary).
 
+This website is done with the help of mistral ai.
